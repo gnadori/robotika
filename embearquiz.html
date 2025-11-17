@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neurodiversity & Inclusivity Challenge</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Set Inter as the default font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for answer feedback */
+        .option-btn.correct {
+            background-color: #10B981; /* Tailwind green-600 */
+            color: white;
+            border-color: #059669; /* green-700 */
+        }
+        .option-btn.incorrect {
+            background-color: #EF4444; /* Tailwind red-500 */
+            color: white;
+            border-color: #DC2626; /* red-600 */
+        }
+        .option-btn:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+        .option-btn.correct:disabled, .option-btn.incorrect:disabled {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-2xl">
+        <!-- Main Quiz Card -->
+        <div id="quiz-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl transition-all duration-300">
+            <!-- Header -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Neurodiversity Challenge</h1>
+                    <div id="progress" class="text-sm font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <div id="question-area" class="mb-6">
+                <p id="question-text" class="text-lg font-medium text-gray-700"></p>
+            </div>
+
+            <!-- Options -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                <!-- Option buttons will be injected here -->
+            </div>
+            
+            <!-- Hint Area -->
+            <div id="hint-area" class="mb-4">
+                <button id="hint-btn" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+                    Need a hint?
+                </button>
+                <p id="hint-text" class="hidden mt-2 p-3 bg-indigo-50 text-indigo-800 rounded-lg text-sm"></p>
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback-area" class="hidden p-4 bg-gray-50 rounded-lg mb-4">
+                <h3 id="feedback-title" class="font-semibold text-gray-800 mb-1"></h3>
+                <p id="feedback-rationale" class="text-sm text-gray-600"></p>
+            </div>
+
+            <!-- Navigation -->
+            <div class="text-right">
+                <button id="next-btn" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition-colors shadow-md hidden">
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Card -->
+        <div id="results-container" class="hidden bg-white p-8 rounded-xl shadow-2xl text-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">Quiz Complete!</h1>
+            <p class="text-lg text-gray-600 mb-6">You scored:</p>
+            <div id="score-text" class="text-6xl font-bold text-indigo-600 mb-8"></div>
+            <button id="restart-btn" class="bg-indigo-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors shadow-md">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // This data is parsed from the provided JSON
+        const quizData = [
+            {
+                "question": "Who is credited with coining the term 'neurodiversity' in the late 1990s to describe the infinite variation of neurocognitive functioning within the human species?",
+                "hint": "This Australian sociologist introduced the term in her 1998 honours thesis.",
+                "answerOptions": [
+                    { "text": "Temple Grandin", "isCorrect": false, "rationale": "Temple Grandin is a prominent autistic activist and scientist, but she did not coin the specific term." },
+                    { "text": "Judy Singer", "isCorrect": true, "rationale": "Australian sociologist Judy Singer coined the term in her honors thesis to promote the idea that neurological differences are a natural and valuable part of human diversity." },
+                    { "text": "Steve Silberman", "isCorrect": false, "rationale": "Steve Silberman is the author of 'NeuroTribes,' a major book on the history of autism, but he popularized rather than coined the term." },
+                    { "text": "Hans Asperger", "isCorrect": false, "rationale": "Hans Asperger was a pediatrician whose work predates the concept of neurodiversity by several decades." }
+                ]
+            },
+            {
+                "question": "Which of the following is a helpful strategy for a neurotypical person to use when communicating with a neurodivergent colleague who interprets language literally?",
+                "hint": "Think about removing 'hidden meanings' or figures of speech from your sentences.",
+                "answerOptions": [
+                    { "text": "Using many metaphors and idioms to make the conversation more colorful", "isCorrect": false, "rationale": "Metaphors and idioms can be confusing for someone who processes language literally; clear, direct language is preferred." },
+                    { "text": "Giving vague instructions to allow for creative freedom", "isCorrect": false, "rationale": "Vague instructions often cause anxiety and confusion; specific parameters are usually more helpful." },
+                    { "text": "Avoiding sarcasm and clearly stating expectations", "isCorrect": true, "rationale": "Direct communication without hidden meanings helps prevent misunderstandings and reduces cognitive load." },
+                    { "text": "Speaking very loudly and slowly", "isCorrect": false, "rationale": "This is patronizing and does not address the issue of literal interpretation." }
+                ]
+            },
+            {
+                "question": "What is 'masking' (or camouflaging) in the context of neurodiversity?",
+                "hint": "It involves hiding one's true self to appear 'normal' to others.",
+                "answerOptions": [
+                    { "text": "Wearing specific clothing to block out sensory input", "isCorrect": false, "rationale": "While sensory aids exist, 'masking' specifically refers to social behavior modification." },
+                    { "text": "The conscious or unconscious suppression of natural neurodivergent traits to fit in with neurotypical social norms", "isCorrect": true, "rationale": "Masking involves hiding behaviors like stimming or forcing eye contact, which can lead to burnout and exhaustion." },
+                    { "text": "A medical treatment used to cure neurodivergent conditions", "isCorrect": false, "rationale": "Neurodivergence is not a disease to be cured, and masking is a coping mechanism, not a treatment." },
+                    { "text": "The inability to recognize faces", "isCorrect": false, "rationale": "This describes prosopagnosia, a different condition, though it can co-occur." }
+                ]
+            },
+            {
+                "question": "If a neurodivergent person is experiencing sensory overload (e.g., from loud noises or bright lights), what is the most supportive immediate action a bystander can take?",
+                "hint": "Focus on reducing the environmental input that is causing the distress.",
+                "answerOptions": [
+                    { "text": "Telling them to 'just calm down' and ignore the noise", "isCorrect": false, "rationale": "Invalidating their physical pain or distress is unhelpful and can escalate the situation." },
+                    { "text": "Touching them to offer comfort without asking", "isCorrect": false, "rationale": "Unsolicited touch can be overwhelming and painful during sensory overload." },
+                    { "text": "Asking calmly if they need to move to a quieter space or if you can dim the lights", "isCorrect": true, "rationale": "Removing the source of the sensory assault or changing the environment is the most effective way to help." },
+                    { "text": "Creating a distraction by talking loudly", "isCorrect": false, "rationale": "Adding more noise (auditory input) will likely worsen the overload." }
+                ]
+            },
+            {
+                "question": "Which of the following is a common strength often associated with ADHD (Attention Deficit Hyperactivity Disorder)?",
+                "hint": "Think about the ability to 'zone in' completely on a passion project.",
+                "answerOptions": [
+                    { "text": "Perfect organizational skills with zero effort", "isCorrect": false, "rationale": "Organization is often an area of challenge due to executive dysfunction." },
+                    { "text": "Hyperfocus and creativity under pressure", "isCorrect": true, "rationale": "Many people with ADHD can intensely focus on topics of interest and excel at divergent thinking/problem solving." },
+                    { "text": "An inability to multitask", "isCorrect": false, "rationale": "While regulating attention is hard, many with ADHD are adept at handling dynamic, fast-paced environments." },
+                    { "text": "Loving repetitive, slow-paced administrative tasks", "isCorrect": false, "rationale": "Repetitive tasks often fail to provide the dopamine stimulation needed for an ADHD brain to engage." }
+                ]
+            },
+            {
+                "question": "What is the 'Double Empathy Problem'?",
+                "hint": "It suggests that understanding is a two-way street, not just one group failing to understand the other.",
+                "answerOptions": [
+                    { "text": "The theory that neurodivergent people feel twice as much empathy as neurotypical people", "isCorrect": false, "rationale": "This is a misunderstanding; the theory is about the *mismatch* in communication styles." },
+                    { "text": "The idea that communication breakdowns occur because neurotypical and neurodivergent people have different, but equally valid, communication styles", "isCorrect": true, "rationale": "Research suggests misunderstandings are mutual, not solely the fault of the neurodivergent person's 'deficits'." },
+                    { "text": "The belief that autistic people lack empathy completely", "isCorrect": false, "rationale": "This is a harmful stereotype that the Double Empathy Problem actively refutes." },
+                    { "text": "A medical diagnosis for having too many emotions", "isCorrect": false, "rationale": "This is not a medical term or diagnosis." }
+                ]
+            },
+            {
+                "question": "When organizing a meeting, how can you make the environment more inclusive for a colleague with Dyslexia?",
+                "hint": "Consider giving them time to process text before the meeting starts.",
+                "answerOptions": [
+                    { "text": "Provide materials only in written form during the meeting to save time", "isCorrect": false, "rationale": "On-the-spot reading can be stressful and difficult; advance preparation is better." },
+                    { "text": "Use a decorative, cursive font for all handouts", "isCorrect": false, "rationale": "Complex or cursive fonts are generally harder to read for people with Dyslexia." },
+                    { "text": "Send the agenda and reading materials in advance, using sans-serif fonts", "isCorrect": true, "rationale": "Advance access allows time for processing or using text-to-speech software, and sans-serif fonts are more readable." },
+                    { "text": "Ask them to read the minutes aloud to the group", "isCorrect": false, "rationale": "Putting someone with Dyslexia on the spot to read aloud is often anxiety-inducing and unhelpful." }
+                ]
+            },
+            {
+                "question": "What is 'stimming' and why should it generally be accepted rather than stopped?",
+                "hint": "It involves repetitive movements or sounds that help calm the nervous system.",
+                "answerOptions": [
+                    { "text": "Self-stimulatory behavior (like hand flapping) that helps regulate emotions and sensory input", "isCorrect": true, "rationale": "Stimming is a natural coping mechanism for self-regulation and usually harms no one; stopping it can cause distress." },
+                    { "text": "A sign of aggression that needs to be managed", "isCorrect": false, "rationale": "Stimming is rarely aggressive; it is typically an internal regulation tool." },
+                    { "text": "A habit caused by boredom that should be trained out", "isCorrect": false, "rationale": "It is a neurological necessity for regulation, not a bad habit." },
+                    { "text": "A verbal tic that interrupts conversation", "isCorrect": false, "rationale": "While it can be vocal, stimming is a broad category of repetitive behaviors for regulation, not just interruption." }
+                ]
+            },
+            {
+                "question": "Which concept, often used in the chronic illness and neurodivergent communities, describes the limited amount of mental/physical energy a person has for daily tasks?",
+                "hint": "It's named after a piece of cutlery used to visualize energy units.",
+                "answerOptions": [
+                    { "text": "The Fork Theory", "isCorrect": false, "rationale": "This is a distractor option." },
+                    { "text": "Spoon Theory", "isCorrect": true, "rationale": "Coined by Christine Miserandino, it explains how tasks cost 'spoons' (units of energy) that must be rationed." },
+                    { "text": "The Knife Hypothesis", "isCorrect": false, "rationale": "This is a distractor option." },
+                    { "text": "Plate Theory", "isCorrect": false, "rationale": "This is a distractor option." }
+                ]
+            },
+            {
+                "question": "What is the difference between 'Identity-First' language and 'Person-First' language?",
+                "hint": "One phrasing says 'I am X,' while the other says 'I have X.'",
+                "answerOptions": [
+                    { "text": "There is no difference; they are interchangeable", "isCorrect": false, "rationale": "The community often has strong preferences for one over the other because they carry different meanings." },
+                    { "text": "Identity-First ('Autistic person') acknowledges the condition as intrinsic to the self; Person-First ('Person with autism') separates the person from the condition", "isCorrect": true, "rationale": "Many autistic people prefer Identity-First language because autism is a core part of who they are, though preferences vary." },
+                    { "text": "Identity-First is considered rude by everyone", "isCorrect": false, "rationale": "Actually, many in the deaf and autistic communities prefer Identity-First language." },
+                    { "text": "Person-First language is grammatically incorrect", "isCorrect": false, "rationale": "It is grammatically correct but is sometimes criticized for implying the disability is a negative 'burden' attached to a person." }
+                ]
+            }
+        ];
+
+        // --- DOM ELEMENTS ---
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const progressEl = document.getElementById('progress');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const hintBtn = document.getElementById('hint-btn');
+        const hintTextEl = document.getElementById('hint-text');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackRationaleEl = document.getElementById('feedback-rationale');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreTextEl = document.getElementById('score-text');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // --- QUIZ STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // --- FUNCTIONS ---
+        
+        /**
+         * Loads the current question and options
+         */
+        function loadQuestion() {
+            answered = false;
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            // Reset UI
+            progressEl.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            questionTextEl.textContent = currentQuestion.question;
+            optionsContainerEl.innerHTML = '';
+            feedbackAreaEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            hintTextEl.classList.add('hidden');
+            hintTextEl.textContent = currentQuestion.hint;
+            hintBtn.classList.remove('hidden');
+
+            // Create option buttons
+            currentQuestion.answerOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'rounded-lg', 'border-2', 'border-gray-200', 'hover:bg-gray-100', 'hover:border-indigo-300', 'transition-colors', 'duration-200');
+                button.addEventListener('click', () => selectAnswer(button, option));
+                optionsContainerEl.appendChild(button);
+            });
+            
+            // Update next button text
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Finish Quiz';
+            } else {
+                nextBtn.textContent = 'Next Question';
+            }
+        }
+
+        /**
+         * Handles the user selecting an answer
+         */
+        function selectAnswer(selectedButton, selectedOption) {
+            if (answered) return; // Prevent multiple answers
+            answered = true;
+
+            // Disable all buttons
+            Array.from(optionsContainerEl.children).forEach(btn => {
+                btn.disabled = true;
+                // Show the correct answer
+                const optionData = quizData[currentQuestionIndex].answerOptions.find(opt => opt.text === btn.textContent);
+                if (optionData.isCorrect) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            // Update feedback and score
+            if (selectedOption.isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+                feedbackTitleEl.textContent = 'Correct!';
+                feedbackTitleEl.className = 'font-semibold text-green-700 mb-1';
+            } else {
+                selectedButton.classList.add('incorrect');
+                feedbackTitleEl.textContent = 'Not quite...';
+                feedbackTitleEl.className = 'font-semibold text-red-600 mb-1';
+            }
+            
+            feedbackRationaleEl.textContent = selectedOption.rationale;
+            feedbackAreaEl.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+            hintBtn.classList.add('hidden'); // Hide hint button after answering
+            hintTextEl.classList.add('hidden'); // Hide hint text if it was open
+        }
+
+        /**
+         * Shows the hint text
+         */
+        function showHint() {
+            hintTextEl.classList.remove('hidden');
+            hintBtn.classList.add('hidden');
+        }
+
+        /**
+         * Moves to the next question or shows results
+         */
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /**
+         * Displays the final results card
+         */
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            scoreTextEl.textContent = `${score} / ${quizData.length}`;
+        }
+
+        /**
+         * Resets the quiz to the beginning
+         */
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // --- EVENT LISTENERS ---
+        hintBtn.addEventListener('click', showHint);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // --- INITIALIZE QUIZ ---
+        loadQuestion();
+    </script>
+
+</body>
+</html>
