@@ -30,13 +30,30 @@
         .option-btn.correct:disabled, .option-btn.incorrect:disabled {
             opacity: 1;
         }
+        .selection-btn {
+            @apply w-full p-6 rounded-lg text-lg font-semibold transition-all shadow-md;
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
 
     <div class="w-full max-w-2xl">
-        <!-- Main Quiz Card -->
-        <div id="quiz-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl transition-all duration-300">
+        <!-- Selection Screen -->
+        <div id="selection-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl transition-all duration-300">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 text-center mb-6">Welcome!</h1>
+            <p class="text-center text-gray-600 mb-8">Please choose your quiz version:</p>
+            <div class="grid grid-cols-1 gap-4">
+                <button id="junior-quiz-btn" class="selection-btn bg-indigo-600 text-white hover:bg-indigo-700">
+                    Quiz for Younger Students (Ages 10-13)
+                </button>
+                <button id="senior-quiz-btn" class="selection-btn bg-teal-600 text-white hover:bg-teal-700">
+                    Quiz for Older Students (Ages 14+)
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Quiz Card (hidden by default) -->
+        <div id="quiz-container" class="hidden bg-white p-6 sm:p-8 rounded-xl shadow-2xl transition-all duration-300">
             <!-- Header -->
             <div class="mb-6">
                 <div class="flex justify-between items-center mb-2">
@@ -77,7 +94,7 @@
             </div>
         </div>
 
-        <!-- Results Card -->
+        <!-- Results Card (hidden by default) -->
         <div id="results-container" class="hidden bg-white p-8 rounded-xl shadow-2xl text-center">
             <h1 class="text-3xl font-bold text-gray-800 mb-4">Quiz Complete!</h1>
             <p class="text-lg text-gray-600 mb-6">You scored:</p>
@@ -89,77 +106,180 @@
     </div>
 
     <script>
-        // --- QUIZ DATA ---
-        // This data is parsed from the provided JSON
-        const quizData = [
+        // --- QUIZ DATA (YOUNGER) ---
+        const quizDataYounger = [
             {
-                "question": "Who is credited with coining the term 'neurodiversity' in the late 1990s to describe the infinite variation of neurocognitive functioning within the human species?",
-                "hint": "This Australian sociologist introduced the term in her 1998 honours thesis.",
+                "question": "What does 'autism' mean?",
+                "hint": "It's not about being shy or smart, but about how the brain is wired.",
                 "answerOptions": [
-                    { "text": "Temple Grandin", "isCorrect": false, "rationale": "Temple Grandin is a prominent autistic activist and scientist, but she did not coin the specific term." },
-                    { "text": "Judy Singer", "isCorrect": true, "rationale": "Australian sociologist Judy Singer coined the term in her honors thesis to promote the idea that neurological differences are a natural and valuable part of human diversity." },
-                    { "text": "Steve Silberman", "isCorrect": false, "rationale": "Steve Silberman is the author of 'NeuroTribes,' a major book on the history of autism, but he popularized rather than coined the term." },
-                    { "text": "Hans Asperger", "isCorrect": false, "rationale": "Hans Asperger was a pediatrician whose work predates the concept of neurodiversity by several decades." }
+                    { "text": "It means someone is shy.", "isCorrect": false, "rationale": "Shyness is a feeling, but autism is about how the brain works all the time." },
+                    { "text": "It's a different way the brain works, affecting how someone sees the world and talks to people.", "isCorrect": true, "rationale": "Correct! It's a neurotype, not a sickness, and it changes how you experience things." },
+                    { "text": "It means someone doesn't like to talk.", "isCorrect": false, "rationale": "Some autistic people love to talk about their favorite things! Others might be non-verbal, but it's not the same as just 'not liking' it." },
+                    { "text": "It means someone is not smart.", "isCorrect": false, "rationale": "This is very untrue. Autistic people can be incredibly smart, and intelligence isn't measured in one way." }
                 ]
             },
             {
-                "question": "Which of the following is a helpful strategy for a neurotypical person to use when communicating with a neurodivergent colleague who interprets language literally?",
-                "hint": "Think about removing 'hidden meanings' or figures of speech from your sentences.",
+                "question": "If your autistic friend doesn't look at you when you talk, what does it mean?",
+                "hint": "Does everyone need to use their eyes to listen?",
                 "answerOptions": [
-                    { "text": "Using many metaphors and idioms to make the conversation more colorful", "isCorrect": false, "rationale": "Metaphors and idioms can be confusing for someone who processes language literally; clear, direct language is preferred." },
-                    { "text": "Giving vague instructions to allow for creative freedom", "isCorrect": false, "rationale": "Vague instructions often cause anxiety and confusion; specific parameters are usually more helpful." },
-                    { "text": "Avoiding sarcasm and clearly stating expectations", "isCorrect": true, "rationale": "Direct communication without hidden meanings helps prevent misunderstandings and reduces cognitive load." },
-                    { "text": "Speaking very loudly and slowly", "isCorrect": false, "rationale": "This is patronizing and does not address the issue of literal interpretation." }
+                    { "text": "They are being rude", "isCorrect": false, "rationale": "It's not rude! Forcing eye contact can be uncomfortable or stressful for some people." },
+                    { "text": "They aren't listening", "isCorrect": false, "rationale": "They are likely listening very hard! Sometimes people listen *better* when they don't have to look." },
+                    { "text": "They might be listening better *without* looking!", "isCorrect": true, "rationale": "Right! For many autistic people, eye contact can be distracting. They can often listen better when they don't have to force it." },
+                    { "text": "They don't like you", "isCorrect": false, "rationale": "It has nothing to do with liking you. It's just about what's comfortable for them." }
                 ]
             },
             {
-                "question": "What is 'masking' (or camouflaging) in the context of neurodiversity?",
-                "hint": "It involves hiding one's true self to appear 'normal' to others.",
+                "question": "What is a 'special interest' for an autistic person?",
+                "hint": "It's a topic or hobby that brings them a lot of joy and focus.",
                 "answerOptions": [
-                    { "text": "Wearing specific clothing to block out sensory input", "isCorrect": false, "rationale": "While sensory aids exist, 'masking' specifically refers to social behavior modification." },
-                    { "text": "The conscious or unconscious suppression of natural neurodivergent traits to fit in with neurotypical social norms", "isCorrect": true, "rationale": "Masking involves hiding behaviors like stimming or forcing eye contact, which can lead to burnout and exhaustion." },
-                    { "text": "A medical treatment used to cure neurodivergent conditions", "isCorrect": false, "rationale": "Neurodivergence is not a disease to be cured, and masking is a coping mechanism, not a treatment." },
-                    { "text": "The inability to recognize faces", "isCorrect": false, "rationale": "This describes prosopagnosia, a different condition, though it can co-occur." }
+                    { "text": "A hobby they are *really* passionate and knowledgeable about.", "isCorrect": true, "rationale": "Yes! Autistic people often have deep, wonderful interests in specific topics, like trains, dinosaurs, or coding." },
+                    { "text": "Something they are forced to learn.", "isCorrect": false, "rationale": "No, it's the opposite! It's something they choose and love." },
+                    { "text": "A secret they don't share.", "isCorrect": false, "rationale": "They often *love* to share about their special interests if you ask respectfully!" },
+                    { "text": "Something they are not very good at.", "isCorrect": false, "rationale": "They are usually experts and know amazing facts about their special interest." }
                 ]
             },
             {
-                "question": "If a neurodivergent person is experiencing sensory overload (e.g., from loud noises or bright lights), what is the most supportive immediate action a bystander can take?",
-                "hint": "Focus on reducing the environmental input that is causing the distress.",
+                "question": "Why might an autistic person wear headphones in a noisy place like the cafeteria?",
+                "hint": "Think about how a sound you dislike would feel if it was 100 times louder.",
                 "answerOptions": [
-                    { "text": "Telling them to 'just calm down' and ignore the noise", "isCorrect": false, "rationale": "Invalidating their physical pain or distress is unhelpful and can escalate the situation." },
-                    { "text": "Touching them to offer comfort without asking", "isCorrect": false, "rationale": "Unsolicited touch can be overwhelming and painful during sensory overload." },
-                    { "text": "Asking calmly if they need to move to a quieter space or if you can dim the lights", "isCorrect": true, "rationale": "Removing the source of the sensory assault or changing the environment is the most effective way to help." },
-                    { "text": "Creating a distraction by talking loudly", "isCorrect": false, "rationale": "Adding more noise (auditory input) will likely worsen the overload." }
+                    { "text": "They are ignoring everyone.", "isCorrect": false, "rationale": "It's not about ignoring people, it's about protecting themselves." },
+                    { "text": "They are having 'sensory overload' and the noise hurts.", "isCorrect": true, "rationale": "Correct! For many autistic people, everyday sounds can be painfully loud. Headphones help turn down the volume." },
+                    { "text": "They are listening to secret music.", "isCorrect": false, "rationale": "They might be! But the main reason is often to block out noise that feels overwhelming." },
+                    { "text": "They think they are cool.", "isCorrect": false, "rationale": "It's not about fashion, it's about comfort and preventing pain." }
                 ]
             },
             {
-                "question": "Which of the following is a common strength often associated with ADHD (Attention Deficit Hyperactivity Disorder)?",
-                "hint": "Think about the ability to 'zone in' completely on a passion project.",
+                "question": "What is 'stimming' (like hand-flapping or rocking)?",
+                "hint": "It's a way to handle big feelings or lots of noise/light.",
                 "answerOptions": [
-                    { "text": "Perfect organizational skills with zero effort", "isCorrect": false, "rationale": "Organization is often an area of challenge due to executive dysfunction." },
-                    { "text": "Hyperfocus and creativity under pressure", "isCorrect": true, "rationale": "Many people with ADHD can intensely focus on topics of interest and excel at divergent thinking/problem solving." },
-                    { "text": "An inability to multitask", "isCorrect": false, "rationale": "While regulating attention is hard, many with ADHD are adept at handling dynamic, fast-paced environments." },
-                    { "text": "Loving repetitive, slow-paced administrative tasks", "isCorrect": false, "rationale": "Repetitive tasks often fail to provide the dopamine stimulation needed for an ADHD brain to engage." }
+                    { "text": "A way for someone to calm themselves down or focus", "isCorrect": true, "rationale": "Exactly! Stimming is a tool many autistic people use to handle big feelings or too much sensory information." },
+                    { "text": "Something weird that people should stop", "isCorrect": false, "rationale": "It's not weird! It's a normal and healthy way for many people to regulate their bodies." },
+                    { "text": "A secret code", "isCorrect": false, "rationale": "It's not a secret code, just a way to feel better." },
+                    { "text": "A way to bother other people", "isCorrect": false, "rationale": "They aren't doing it to bother anyone; they are doing it to help themselves." }
+                ]
+            },
+            {
+                "question": "Your autistic friend said something that sounded a little blunt or 'too honest.' What's the best way to think about it?",
+                "hint": "They often value truth over 'sugar-coating' things.",
+                "answerOptions": [
+                    { "text": "They are trying to be mean.", "isCorrect": false, "rationale": "Almost never! It's usually the opposite." },
+                    { "text": "They probably don't understand 'white lies' and are just being very honest.", "isCorrect": true, "rationale": "Yes! Many autistic people value honesty and don't see the point in saying something they don't mean." },
+                    { "text": "They don't have any feelings.", "isCorrect": false, "rationale": "This is wrong. Autistic people feel very deeply." },
+                    { "text": "They want to start a fight.", "isCorrect": false, "rationale": "No, they are likely just telling you what they think clearly." }
+                ]
+            },
+            {
+                "question": "What's a good way to invite an autistic friend to your birthday party?",
+                "hint": "Think about giving clear details and removing confusing 'unwritten rules.'",
+                "answerOptions": [
+                    { "text": "Just hope they see the invitation in a big group chat.", "isCorrect": false, "rationale": "They might miss it, or the group chat might be stressful." },
+                    { "text": "Tell them 'be there or be square' so they know it's important.", "isCorrect": false, "rationale": "This is an idiom and might be confusing! They might literally wonder what a 'square' is." },
+                    { "text": "Give them clear info: 'The party is from 2 PM to 4 PM. We will play video games. You can come.'", "isCorrect": true, "rationale": "This is perfect! It's clear, states what to expect, and doesn't have confusing social pressure." },
+                    { "text": "Don't invite them, they probably hate parties.", "isCorrect": false, "rationale": "This is very unkind. Don't assume! Let them make the choice." }
+                ]
+            },
+            {
+                "question": "If your autistic friend takes things very literally, which of these might be confusing for them?",
+                "hint": "Which sentence doesn't *really* mean what it says?",
+                "answerOptions": [
+                    { "text": "It's time for lunch", "isCorrect": false, "rationale": "This is clear and easy to understand." },
+                    { "text": "Can you 'break a leg' in the school play?", "isCorrect": true, "rationale": "Yes! 'Break a leg' is an idiom (a saying) that means 'good luck'. Someone who thinks literally might get confused or worried!" },
+                    { "text": "Please open the door", "isCorrect": false, "rationale": "This is a clear instruction." },
+                    { "text": "I like your shoes", "isCorrect": false, "rationale": "This is a clear compliment." }
+                ]
+            },
+            {
+                "question": "What's a good way to be a friend to someone with ADHD?",
+                "hint": "They often have lots of energy and creativity!",
+                "answerOptions": [
+                    { "text": "Get mad when they forget something.", "isCorrect": false, "rationale": "People with ADHD can struggle with memory. Getting mad doesn't help." },
+                    { "text": "Never talk to them if they are 'spacing out.'", "isCorrect": false, "rationale": "They might just be thinking! You can gently say their name." },
+                    { "text": "Be patient and invite them to play a game or run around outside.", "isCorrect": true, "rationale": "Yes! Being patient and understanding they have lots of energy is a great way to be a friend." },
+                    { "text": "Tell them to 'just focus' all the time.", "isCorrect": false, "rationale": "If they could, they would! It's not that simple, and this can be hurtful." }
+                ]
+            },
+            {
+                "question": "What's the *most* important part of being a good friend to an autistic person?",
+                "hint": "It's the same as being a good friend to *anyone*.",
+                "answerOptions": [
+                    { "text": "Trying to 'fix' them", "isCorrect": false, "rationale": "Autistic people don't need 'fixing'! They just need respect and understanding." },
+                    { "text": "Telling them how to act 'normal'", "isCorrect": false, "rationale": "This is called 'masking' and it's very tiring and sad. It's better to let them be their true self." },
+                    { "text": "Being kind, patient, and liking them for exactly who they are.", "isCorrect": true, "rationale": "100% correct! The best thing anyone can do is be a kind and understanding friend who celebrates people for their unique selves." },
+                    { "text": "Feeling sorry for them", "isCorrect": false, "rationale": "They don't need pity! They need friendship and respect, just like everyone else." }
+                ]
+            }
+        ];
+        
+        // --- QUIZ DATA (OLDER) ---
+        const quizDataOlder = [
+            {
+                "question": "What is the 'autism spectrum'?",
+                "hint": "Think 'spectrum' as in a color wheel with many traits, not a line from 0 to 100.",
+                "answerOptions": [
+                    { "text": "A rating system from 'not very autistic' to 'very autistic.'", "isCorrect": false, "rationale": "This is a common misconception. The spectrum isn't a line, but a wheel of different traits." },
+                    { "text": "A concept showing that autism presents with a wide variety of traits and support needs, different for every person.", "isCorrect": true, "rationale": "Correct. It's a 'spectrum' because it's diverse, not because it's a linear scale from 'low' to 'high'." },
+                    { "text": "A new type of autism that is less severe.", "isCorrect": false, "rationale": "No, the spectrum concept describes all of autism." },
+                    { "text": "A political movement.", "isCorrect": false, "rationale": "While there is an autistic rights movement, the 'spectrum' itself is a clinical and descriptive concept." }
                 ]
             },
             {
                 "question": "What is the 'Double Empathy Problem'?",
                 "hint": "It suggests that understanding is a two-way street, not just one group failing to understand the other.",
                 "answerOptions": [
-                    { "text": "The theory that neurodivergent people feel twice as much empathy as neurotypical people", "isCorrect": false, "rationale": "This is a misunderstanding; the theory is about the *mismatch* in communication styles." },
-                    { "text": "The idea that communication breakdowns occur because neurotypical and neurodivergent people have different, but equally valid, communication styles", "isCorrect": true, "rationale": "Research suggests misunderstandings are mutual, not solely the fault of the neurodivergent person's 'deficits'." },
-                    { "text": "The belief that autistic people lack empathy completely", "isCorrect": false, "rationale": "This is a harmful stereotype that the Double Empathy Problem actively refutes." },
-                    { "text": "A medical diagnosis for having too many emotions", "isCorrect": false, "rationale": "This is not a medical term or diagnosis." }
+                    { "text": "The theory that autistic people feel twice as much empathy as neurotypical people.", "isCorrect": false, "rationale": "This is a misunderstanding; the theory is about the *mismatch* in communication styles." },
+                    { "text": "The idea that communication breakdowns are mutual, arising from different neurotypes struggling to understand each other's styles.", "isCorrect": true, "rationale": "Correct. It reframes the issue from an autistic 'deficit' to a mutual misunderstanding." },
+                    { "text": "The belief that autistic people lack empathy completely.", "isCorrect": false, "rationale": "This is a harmful stereotype that the Double Empathy Problem actively refutes." },
+                    { "text": "A medical diagnosis for having too many emotions.", "isCorrect": false, "rationale": "This is not a medical term or diagnosis." }
                 ]
             },
             {
-                "question": "When organizing a meeting, how can you make the environment more inclusive for a colleague with Dyslexia?",
-                "hint": "Consider giving them time to process text before the meeting starts.",
+                "question": "What is 'masking' (or camouflaging) for an autistic person?",
+                "hint": "It involves hiding one's true self to appear 'neurotypical' to others.",
                 "answerOptions": [
-                    { "text": "Provide materials only in written form during the meeting to save time", "isCorrect": false, "rationale": "On-the-spot reading can be stressful and difficult; advance preparation is better." },
-                    { "text": "Use a decorative, cursive font for all handouts", "isCorrect": false, "rationale": "Complex or cursive fonts are generally harder to read for people with Dyslexia." },
-                    { "text": "Send the agenda and reading materials in advance, using sans-serif fonts", "isCorrect": true, "rationale": "Advance access allows time for processing or using text-to-speech software, and sans-serif fonts are more readable." },
-                    { "text": "Ask them to read the minutes aloud to the group", "isCorrect": false, "rationale": "Putting someone with Dyslexia on the spot to read aloud is often anxiety-inducing and unhelpful." }
+                    { "text": "Wearing specific clothing to block out sensory input.", "isCorrect": false, "rationale": "This is a sensory accommodation. 'Masking' is social, not physical." },
+                    { "text": "The conscious or unconscious suppression of autistic traits (like stimming or avoiding eye contact) to 'fit in.'", "isCorrect": true, "rationale": "Correct. This is extremely mentally exhausting and can lead to burnout." },
+                    { "text": "A medical treatment used to cure autism.", "isCorrect": false, "rationale": "Autism isn't cured, and masking is a coping mechanism, not a treatment." },
+                    { "text": "The inability to recognize faces.", "isCorrect": false, "rationale": "This is prosopagnosia, which can co-occur with autism, but is not masking." }
+                ]
+            },
+            {
+                "question": "If a neurodivergent person is experiencing sensory overload (e.g., from loud noises or bright lights), what is the most supportive action?",
+                "hint": "Focus on reducing the environmental input that is causing the distress.",
+                "answerOptions": [
+                    { "text": "Telling them to 'just calm down' and ignore the noise", "isCorrect": false, "rationale": "Invalidating their physical pain or distress is unhelpful and can escalate the situation." },
+                    { "text": "Touching them to offer comfort without asking", "isCorrect": false, "rationale": "Unsolicited touch can be overwhelming and painful during sensory overload." },
+                    { "text": "Ask calmly 'Do you need less?' (e.g., less light, less noise) or 'Can I help you move to a quiet space?'", "isCorrect": true, "rationale": "Removing the sensory input or changing the environment is the most effective way to help." },
+                    { "text": "Creating a distraction by talking loudly", "isCorrect": false, "rationale": "Adding more noise (auditory input) will likely worsen the overload." }
+                ]
+            },
+            {
+                "question": "Which of the following is a common strength often associated with an autistic mind?",
+                "hint": "Think about the skills needed for science, coding, or detailed analysis.",
+                "answerOptions": [
+                    { "text": "Always being good at small talk and networking.", "isCorrect": false, "rationale": "This is often a major area of difficulty, as it relies on unspoken social rules." },
+                    { "text": "Deep focus, pattern recognition, and loyalty to facts.", "isCorrect": true, "rationale": "Yes, many autistic people excel at tasks requiring deep concentration, logic, and finding patterns others miss." },
+                    { "text": "The ability to 'go with the flow' and handle sudden changes in plans.", "isCorrect": false, "rationale": "Many autistic people find comfort in routines, and sudden changes can be very stressful." },
+                    { "text": "A natural understanding of sarcasm and 'reading between the lines.'", "isCorrect": false, "rationale": "These are often confusing, as autistic communication can be more direct and literal." }
+                ]
+            },
+            {
+                "question": "What is an 'autistic special interest' (sometimes called 'SpIn')?",
+                "hint": "It's far more intense and integral to a person's identity than a simple hobby.",
+                "answerOptions": [
+                    { "text": "A casual hobby that someone can easily put down and forget.", "isCorrect": false, "rationale": "This describes a typical hobby, not a special interest, which is more intense." },
+                    { "text": "A required subject in school for autistic students.", "isCorrect": false, "rationale": "No, these are passions, not assignments." },
+                    { "text": "An intense, passionate, and highly-focused interest in a specific topic that provides joy and expertise.", "isCorrect": true, "rationale": "Correct. Special interests are a key part of autistic identity for many and can be a source of great skill." },
+                    { "text": "A 'flavor of the week' interest that changes constantly.", "isCorrect": false, "rationale": "While interests *can* change, SpIns are often deep and long-lasting, sometimes for a lifetime." }
+                ]
+            },
+            {
+                "question": "How can a manager make a meeting more inclusive for an autistic employee?",
+                "hint": "The key is reducing uncertainty and sensory/social-rule stress.",
+                "answerOptions": [
+                    { "text": "Hold the meeting in a loud, busy cafe to seem more 'casual.'", "isCorrect": false, "rationale": "This would likely cause sensory overload and make it impossible to focus." },
+                    { "text": "Use a lot of vague language like 'let's circle back' and 'touch base.'", "isCorrect": false, "rationale": "This corporate jargon can be confusing. Clear, direct language is better." },
+                    { "text": "Send a clear, written agenda in advance and stick to it.", "isCorrect": true, "rationale": "This is perfect. It reduces anxiety about the unknown and allows the employee to prepare their thoughts." },
+                    { "text": "Call on them unexpectedly ('cold call') to make sure they are paying attention.", "isCorrect": false, "rationale": "This can be extremely stressful and is not inclusive. Allow people to signal when they wish to speak." }
                 ]
             },
             {
@@ -169,32 +289,36 @@
                     { "text": "Self-stimulatory behavior (like hand flapping) that helps regulate emotions and sensory input", "isCorrect": true, "rationale": "Stimming is a natural coping mechanism for self-regulation and usually harms no one; stopping it can cause distress." },
                     { "text": "A sign of aggression that needs to be managed", "isCorrect": false, "rationale": "Stimming is rarely aggressive; it is typically an internal regulation tool." },
                     { "text": "A habit caused by boredom that should be trained out", "isCorrect": false, "rationale": "It is a neurological necessity for regulation, not a bad habit." },
-                    { "text": "A verbal tic that interrupts conversation", "isCorrect": false, "rationale": "While it can be vocal, stimming is a broad category of repetitive behaviors for regulation, not just interruption." }
+                    { "text": "A verbal tic that interrupts conversation", "isCorrect": false, "rationale": "While it can be vocal (echolalia), stimming is a broad category of repetitive behaviors for regulation." }
                 ]
             },
             {
-                "question": "Which concept, often used in the chronic illness and neurodivergent communities, describes the limited amount of mental/physical energy a person has for daily tasks?",
-                "hint": "It's named after a piece of cutlery used to visualize energy units.",
+                "question": "Which of these is a common strength of Dyslexia?",
+                "hint": "Think about skills that don't rely on linear text processing.",
                 "answerOptions": [
-                    { "text": "The Fork Theory", "isCorrect": false, "rationale": "This is a distractor option." },
-                    { "text": "Spoon Theory", "isCorrect": true, "rationale": "Coined by Christine Miserandino, it explains how tasks cost 'spoons' (units of energy) that must be rationed." },
-                    { "text": "The Knife Hypothesis", "isCorrect": false, "rationale": "This is a distractor option." },
-                    { "text": "Plate Theory", "isCorrect": false, "rationale": "This is a distractor option." }
+                    { "text": "Fast and accurate spelling on the first try.", "isCorrect": false, "rationale": "This is the primary area of challenge for dyslexia." },
+                    { "text": "Strong verbal memory for lists of facts.", "isCorrect": false, "rationale": "This can be a challenge; visual or conceptual memory is often stronger." },
+                    { "text": "Excellent 3D spatial reasoning and 'big picture' thinking.", "isCorrect": true, "rationale": "Yes! Many dyslexic individuals excel in fields like engineering, art, and entrepreneurship due to strong problem-solving skills." },
+                    { "text": "A love of reading data in spreadsheets.", "isCorrect": false, "rationale": "This can be difficult, as it involves processing text and symbols in sequence." }
                 ]
             },
             {
-                "question": "What is the difference between 'Identity-First' language and 'Person-First' language?",
-                "hint": "One phrasing says 'I am X,' while the other says 'I have X.'",
+                "question": "What is the difference between 'Identity-First' ('Autistic person') and 'Person-First' ('Person with autism') language?",
+                "hint": "The autistic community's preference is often 'Autistic person.' The best bet is to ask what an individual prefers.",
                 "answerOptions": [
-                    { "text": "There is no difference; they are interchangeable", "isCorrect": false, "rationale": "The community often has strong preferences for one over the other because they carry different meanings." },
-                    { "text": "Identity-First ('Autistic person') acknowledges the condition as intrinsic to the self; Person-First ('Person with autism') separates the person from the condition", "isCorrect": true, "rationale": "Many autistic people prefer Identity-First language because autism is a core part of who they are, though preferences vary." },
-                    { "text": "Identity-First is considered rude by everyone", "isCorrect": false, "rationale": "Actually, many in the deaf and autistic communities prefer Identity-First language." },
-                    { "text": "Person-First language is grammatically incorrect", "isCorrect": false, "rationale": "It is grammatically correct but is sometimes criticized for implying the disability is a negative 'burden' attached to a person." }
+                    { "text": "There is no difference; they are interchangeable.", "isCorrect": false, "rationale": "The community often has strong preferences for one over the other because they carry different meanings." },
+                    { "text": "Identity-First is preferred by many as autism is an inseparable part of their identity; Person-First is sometimes seen as separating the person from a 'bad' thing.", "isCorrect": true, "rationale": "Correct. Many autistic adults prefer Identity-First language, as autism is not a 'backpack' they can take off. When in doubt, ask the person." },
+                    { "text": "Identity-First is considered rude by everyone.", "isCorrect": false, "rationale": "This is false. Many, if not most, autistic adults prefer Identity-First language." },
+                    { "text": "Person-First language is the only correct medical term.", "isCorrect": false, "rationale": "Language is evolving, and many advocacy groups (like the Autistic Self Advocacy Network) champion Identity-First." }
                 ]
             }
         ];
 
         // --- DOM ELEMENTS ---
+        const selectionContainer = document.getElementById('selection-container');
+        const juniorQuizBtn = document.getElementById('junior-quiz-btn');
+        const seniorQuizBtn = document.getElementById('senior-quiz-btn');
+
         const quizContainer = document.getElementById('quiz-container');
         const resultsContainer = document.getElementById('results-container');
         const progressEl = document.getElementById('progress');
@@ -210,6 +334,7 @@
         const restartBtn = document.getElementById('restart-btn');
 
         // --- QUIZ STATE ---
+        let activeQuizData = []; // This will hold the data for the chosen quiz
         let currentQuestionIndex = 0;
         let score = 0;
         let answered = false;
@@ -217,14 +342,29 @@
         // --- FUNCTIONS ---
         
         /**
+         * Starts the quiz with the selected dataset
+         */
+        function startQuiz(quizDataSet) {
+            activeQuizData = quizDataSet;
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            selectionContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            
+            loadQuestion();
+        }
+
+        /**
          * Loads the current question and options
          */
         function loadQuestion() {
             answered = false;
-            const currentQuestion = quizData[currentQuestionIndex];
+            const currentQuestion = activeQuizData[currentQuestionIndex];
 
             // Reset UI
-            progressEl.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            progressEl.textContent = `Question ${currentQuestionIndex + 1} / ${activeQuizData.length}`;
             questionTextEl.textContent = currentQuestion.question;
             optionsContainerEl.innerHTML = '';
             feedbackAreaEl.classList.add('hidden');
@@ -243,7 +383,7 @@
             });
             
             // Update next button text
-            if (currentQuestionIndex === quizData.length - 1) {
+            if (currentQuestionIndex === activeQuizData.length - 1) {
                 nextBtn.textContent = 'Finish Quiz';
             } else {
                 nextBtn.textContent = 'Next Question';
@@ -261,7 +401,7 @@
             Array.from(optionsContainerEl.children).forEach(btn => {
                 btn.disabled = true;
                 // Show the correct answer
-                const optionData = quizData[currentQuestionIndex].answerOptions.find(opt => opt.text === btn.textContent);
+                const optionData = activeQuizData[currentQuestionIndex].answerOptions.find(opt => opt.text === btn.textContent);
                 if (optionData.isCorrect) {
                     btn.classList.add('correct');
                 }
@@ -299,7 +439,7 @@
          */
         function nextQuestion() {
             currentQuestionIndex++;
-            if (currentQuestionIndex < quizData.length) {
+            if (currentQuestionIndex < activeQuizData.length) {
                 loadQuestion();
             } else {
                 showResults();
@@ -312,27 +452,31 @@
         function showResults() {
             quizContainer.classList.add('hidden');
             resultsContainer.classList.remove('hidden');
-            scoreTextEl.textContent = `${score} / ${quizData.length}`;
+            scoreTextEl.textContent = `${score} / ${activeQuizData.length}`;
         }
 
         /**
-         * Resets the quiz to the beginning
+         * Resets the quiz and goes back to the selection screen
          */
         function restartQuiz() {
             currentQuestionIndex = 0;
             score = 0;
+            activeQuizData = [];
             resultsContainer.classList.add('hidden');
-            quizContainer.classList.remove('hidden');
-            loadQuestion();
+            quizContainer.classList.add('hidden');
+            selectionContainer.classList.remove('hidden');
         }
 
         // --- EVENT LISTENERS ---
+        juniorQuizBtn.addEventListener('click', () => startQuiz(quizDataYounger));
+        seniorQuizBtn.addEventListener('click', () => startQuiz(quizDataOlder));
+
         hintBtn.addEventListener('click', showHint);
         nextBtn.addEventListener('click', nextQuestion);
         restartBtn.addEventListener('click', restartQuiz);
 
         // --- INITIALIZE QUIZ ---
-        loadQuestion();
+        // No longer call loadQuestion() here. Wait for user selection.
     </script>
 
 </body>
